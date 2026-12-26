@@ -88,6 +88,10 @@ class AutoBattle @Inject constructor(
     private val cnBattleEntryStallRecovery = BattleEntryStallRecovery()
     private val periodicRestart = PeriodicRestart()
 
+    // True while the battle we are in was resumed by a restart; a resumed battle must not
+    // trigger another restart before the next run actually starts.
+    private var restartResumed = false
+
     // for tracking whether the story skip button could be visible in the current screen
     private var storySkipPossible = true
 
@@ -211,11 +215,14 @@ class AutoBattle @Inject constructor(
 
             actor?.invoke()
 
-            if (periodicRestart.shouldRestart(state.runs, isInBattle, prefs.gameServer is GameServer.Cn)) {
+            if (!restartResumed &&
+                periodicRestart.shouldRestart(state.runs, isInBattle, prefs.gameServer is GameServer.Cn)
+            ) {
                 gameRestart.restartAndResume()
                 // Consume the boundary: even if the resume fails and no run completes, the same
                 // multiple can never trigger a second restart (no restart loop).
                 state.nextRun()
+                restartResumed = true
             }
 
             if (actor == null && prefs.gameServer is GameServer.Cn && cnBattleEntryStallRecovery.shouldTap()) {
@@ -237,6 +244,7 @@ class AutoBattle @Inject constructor(
      */
     private fun menu() {
         cnBattleEntryStallRecovery.stopWaiting()
+        restartResumed = false
         // In case the repeat loop breaks and we end up in menu (like withdrawing from quests)
         isContinuing = false
 
@@ -376,6 +384,7 @@ class AutoBattle @Inject constructor(
 
     private fun repeatQuest() {
         cnBattleEntryStallRecovery.stopWaiting()
+        restartResumed = false
         // Needed to show we don't need to enter the "StartQuest" function
         isContinuing = true
         storySkipPossible = false
