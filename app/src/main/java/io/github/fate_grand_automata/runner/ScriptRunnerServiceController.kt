@@ -42,6 +42,9 @@ class ScriptRunnerServiceController @Inject constructor(
 ) {
     private val screenOffReceiver = ScreenOffReceiver()
 
+    @Volatile
+    private var restartInProgress = false
+
     fun onDestroy() {
         Timber.i("Script runner service destroyed")
 
@@ -76,6 +79,8 @@ class ScriptRunnerServiceController @Inject constructor(
 
         screenOffReceiver.register(service) {
             Timber.v("SCREEN OFF")
+
+            if (restartInProgress) return@register
 
             scriptManager.pause(ScriptManager.PauseAction.Pause).let { success ->
                 if (success) {
@@ -112,6 +117,9 @@ class ScriptRunnerServiceController @Inject constructor(
                 // This delay is to avoid race-condition with screen turn OFF listener
                 delay(1.seconds)
 
+                // A game restart cycles through the portrait launcher; that is not a user pause.
+                if (restartInProgress) return@launch
+
                 scriptManager.pause(ScriptManager.PauseAction.Pause).let { success ->
                     if (success) {
                         val msg = context.getString(R.string.script_paused)
@@ -120,6 +128,17 @@ class ScriptRunnerServiceController @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Suppresses the orientation auto-pause while the game process is being cycled. */
+    fun beginGameRestart() {
+        restartInProgress = true
+    }
+
+    /** Re-arms auto-pause and resumes the script if a pause slipped through during the restart. */
+    fun endGameRestart() {
+        restartInProgress = false
+        scriptManager.pause(ScriptManager.PauseAction.Resume)
     }
 
     private fun shouldDisplayPlayButton(): Boolean {

@@ -7,30 +7,39 @@ import kotlin.test.assertTrue
 
 class PeriodicRestartTest {
     @Test
-    fun `restarts on the 100th run while in battle on CN`() {
+    fun `restarts after 100 completed runs while in battle on CN`() {
         val policy = PeriodicRestart()
-        assertTrue(policy.shouldRestart(runsCompleted = 99, inBattle = true, isCn = true))
+        assertTrue(policy.shouldRestart(runsCompleted = 100, inBattle = true, isCn = true))
     }
 
     @Test
     fun `does not restart twice for the same run`() {
         val policy = PeriodicRestart()
-        assertTrue(policy.shouldRestart(99, inBattle = true, isCn = true))
-        assertFalse(policy.shouldRestart(99, inBattle = true, isCn = true))
+        assertTrue(policy.shouldRestart(100, inBattle = true, isCn = true))
+        assertFalse(policy.shouldRestart(100, inBattle = true, isCn = true))
+    }
+
+    @Test
+    fun `consumed boundary never re-triggers after the counter advances`() {
+        val policy = PeriodicRestart()
+        assertTrue(policy.shouldRestart(100, inBattle = true, isCn = true))
+        assertFalse(policy.shouldRestart(101, inBattle = true, isCn = true))
+        assertFalse(policy.shouldRestart(101, inBattle = true, isCn = true))
     }
 
     @Test
     fun `restarts again on the 200th run`() {
         val policy = PeriodicRestart()
-        assertTrue(policy.shouldRestart(99, inBattle = true, isCn = true))
-        assertTrue(policy.shouldRestart(199, inBattle = true, isCn = true))
+        assertTrue(policy.shouldRestart(100, inBattle = true, isCn = true))
+        assertTrue(policy.shouldRestart(200, inBattle = true, isCn = true))
     }
 
     @Test
     fun `skips other servers, out-of-battle moments and non-boundary runs`() {
         val policy = PeriodicRestart()
-        assertFalse(policy.shouldRestart(99, inBattle = true, isCn = false))
-        assertFalse(policy.shouldRestart(99, inBattle = false, isCn = true))
+        assertFalse(policy.shouldRestart(100, inBattle = true, isCn = false))
+        assertFalse(policy.shouldRestart(100, inBattle = false, isCn = true))
         assertFalse(policy.shouldRestart(50, inBattle = true, isCn = true))
+        assertFalse(policy.shouldRestart(0, inBattle = true, isCn = true))
     }
 }

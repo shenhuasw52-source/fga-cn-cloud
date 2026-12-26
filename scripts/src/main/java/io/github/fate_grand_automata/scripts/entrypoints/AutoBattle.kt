@@ -213,6 +213,9 @@ class AutoBattle @Inject constructor(
 
             if (periodicRestart.shouldRestart(state.runs, isInBattle, prefs.gameServer is GameServer.Cn)) {
                 gameRestart.restartAndResume()
+                // Consume the boundary: even if the resume fails and no run completes, the same
+                // multiple can never trigger a second restart (no restart loop).
+                state.nextRun()
             }
 
             if (actor == null && prefs.gameServer is GameServer.Cn && cnBattleEntryStallRecovery.shouldTap()) {

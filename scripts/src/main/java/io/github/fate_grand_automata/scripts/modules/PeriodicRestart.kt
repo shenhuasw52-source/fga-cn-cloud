@@ -12,16 +12,15 @@ class PeriodicRestart(private val every: Int = DEFAULT_EVERY) {
         private set
 
     /**
-     * [runsCompleted] is the number of finished runs; the run in progress is [runsCompleted] + 1.
-     * Returns true at most once per restart boundary.
+     * [runsCompleted] is the number of finished runs. Restarts fire on completed-run multiples
+     * (100, 200, ...) once the next battle has been entered, at most once per boundary.
      */
     fun shouldRestart(runsCompleted: Int, inBattle: Boolean, isCn: Boolean): Boolean {
         if (!isCn || !inBattle || every <= 0) return false
 
-        val currentRun = runsCompleted + 1
-        if (currentRun % every != 0 || currentRun == lastRestartRun) return false
+        if (runsCompleted <= 0 || runsCompleted % every != 0 || runsCompleted == lastRestartRun) return false
 
-        lastRestartRun = currentRun
+        lastRestartRun = runsCompleted
         return true
     }
 
