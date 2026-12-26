@@ -26,6 +26,6 @@ class PeriodicRestart(private val every: Int = DEFAULT_EVERY) {
     }
 
     companion object {
-        const val DEFAULT_EVERY = 100
+        const val DEFAULT_EVERY = 1
     }
 }
