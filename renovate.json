@@ -1,0 +1,44 @@
+{
+  "extends": [
+    "config:recommended"
+  ],
+  "ignorePresets": [
+    ":prHourlyLimit2"
+  ],
+  "timezone": "Europe/Berlin",
+  "semanticCommits": "disabled",
+  "rebaseWhen": "conflicted",
+  "gradle": {
+    "extends": [
+      "schedule:monthly"
+    ],
+    "enabled": true
+  },
+  "github-actions": {
+    "enabled": true,
+    "groupName": "github-actions"
+  },
+  "packageRules": [
+    {
+      "groupName": "kotlin",
+      "matchPackageNames": [
+        "/^org.jetbrains.kotlin/",
+        "/^com.google.devtools.ksp/",
+        "/^androidx.compose.compiler/"
+      ]
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["renovate::major"],
+      "prPriority": -1
+    },
+    {
+      "matchUpdateTypes": ["minor"],
+      "addLabels": ["renovate::minor"]
+    },
+    {
+      "matchUpdateTypes": ["patch"],
+      "addLabels": ["renovate::patch"]
+    }
+  ]
+}

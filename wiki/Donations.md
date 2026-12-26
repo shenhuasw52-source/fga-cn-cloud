@@ -1,0 +1,1 @@
+You can donate over at [Ko-Fi](https://ko-fi.com/fategrandautomata). Your support will help keeping the project alive.
